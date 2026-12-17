@@ -123,7 +123,7 @@ However, you may wish to email the authors of plugins you'd like to support Frie
 = 1.19.3 =
 
 * Fix login failing with "Anti-robot verification failed" when Wordfence 2FA is active and the 2FA code is entered after the password in the password field
-* Fix login failing with "Anti-robot verification failed" after a wrong password when Wordfence 2FA is active
+* Fix login failing with "Anti-robot verification failed" when retrying after a wrong password while Wordfence is active
 
 = 1.19.2 =
 
