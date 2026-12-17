@@ -4,20 +4,20 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "e7a49695fb5830ce7af21d04acfd2b13",
+    "content-hash": "96020a45c73449be30d36633d7d851e2",
     "packages": [
         {
             "name": "friendlycaptcha/sdk",
-            "version": "0.2.3",
+            "version": "0.3.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/FriendlyCaptcha/friendly-captcha-php.git",
-                "reference": "9bd060f71b1cbcd4eeddb038db3fd7fe5e49189d"
+                "reference": "2217a5e8258bf028cf821d31da784460fa3dc21c"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/FriendlyCaptcha/friendly-captcha-php/zipball/9bd060f71b1cbcd4eeddb038db3fd7fe5e49189d",
-                "reference": "9bd060f71b1cbcd4eeddb038db3fd7fe5e49189d",
+                "url": "https://api.github.com/repos/FriendlyCaptcha/friendly-captcha-php/zipball/2217a5e8258bf028cf821d31da784460fa3dc21c",
+                "reference": "2217a5e8258bf028cf821d31da784460fa3dc21c",
                 "shasum": ""
             },
             "require": {
@@ -46,9 +46,9 @@
             "description": "Serverside SDK for the Friendly Captcha API.",
             "support": {
                 "issues": "https://github.com/FriendlyCaptcha/friendly-captcha-php/issues",
-                "source": "https://github.com/FriendlyCaptcha/friendly-captcha-php/tree/0.2.3"
+                "source": "https://github.com/FriendlyCaptcha/friendly-captcha-php/tree/0.3.0"
             },
-            "time": "2026-11-19T16:21:54+00:00"
+            "time": "2026-12-17T13:23:32+00:00"
         }
     ],
     "packages-dev": [],

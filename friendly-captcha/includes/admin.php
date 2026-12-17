@@ -97,7 +97,11 @@ if (is_admin()) {
                 <p>
                     <b>Friendly Captcha verification has failed!</b>
                     <br>
-                    This is usually because you have entered an incorrect API Key. If you aren't sure, visit the <a href="<?php echo $settings_url ?>">Friendly Captcha settings</a> and enter a valid Sitekey and API Key.
+                    <?php if (!empty($alert['blocked_host'])) : ?>
+                        WordPress blocked the request to <code><?php echo esc_html($alert['blocked_host']); ?></code>, so captcha responses are accepted without being checked. Add <code><?php echo esc_html($alert['blocked_host']); ?></code> to <code>WP_ACCESSIBLE_HOSTS</code> in wp-config.php.
+                    <?php else : ?>
+                        This is usually because you have entered an incorrect API Key. If you aren't sure, visit the <a href="<?php echo $settings_url ?>">Friendly Captcha settings</a> and enter a valid Sitekey and API Key.
+                    <?php endif; ?>
                     <?php if (!empty($alert['time'])) : ?>
                         <br><br>
                         Last failure: <b><?php echo esc_html(wp_date(get_option('date_format') . ' ' . get_option('time_format'), $alert['time'])); ?></b>. This notice clears automatically a week after the last failure.

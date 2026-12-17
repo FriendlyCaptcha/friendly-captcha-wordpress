@@ -4,7 +4,7 @@ Tags: captcha, antispam, spam, contact form, recaptcha
 Requires at least: 5.0
 Tested up to: 7.1
 Requires PHP: 7.3
-Stable tag: 1.19.1
+Stable tag: 1.19.3
 License: GPL v2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html  
 
@@ -124,6 +124,17 @@ If you see an integration that's missing, please [open a pull request](https://g
 However, you may wish to email the authors of plugins you'd like to support Friendly Captcha: it will usually take them only an hour or two to add native support if they choose to do so. This will simplify your use of Friendly Captcha, and is the best solution in the long run.
 
 == Changelog ==
+
+= 1.19.3 =
+
+* Fix login failing with "Anti-robot verification failed" when Wordfence 2FA is active and the 2FA code is entered after the password in the password field
+* Fix login failing with "Anti-robot verification failed" when retrying after a wrong password while Wordfence is active
+
+= 1.19.2 =
+
+* Verify v2 captcha responses through the proxy configured in WordPress
+* If your site sets WP_HTTP_BLOCK_EXTERNAL, add global.frcapi.com, eu.frcapi.com and eu-api.friendlycaptcha.eu to WP_ACCESSIBLE_HOSTS. Without them, v2 captcha responses can't be verified and the settings page can't check your API key.
+* Update the Friendly Captcha PHP SDK to 0.3.0
 
 = 1.19.1 =
 

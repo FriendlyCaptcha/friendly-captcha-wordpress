@@ -22,6 +22,10 @@ function frcaptcha_wc_login_show_widget()
         FriendlyCaptcha_Plugin::$version,
         true
     );
+
+    if ($plugin->get_integration_active('wp_login') && function_exists('frcaptcha_enqueue_wordfence_login_script')) {
+        frcaptcha_enqueue_wordfence_login_script();
+    }
 }
 
 add_action('woocommerce_process_login_errors', 'frcaptcha_wc_login_validate', 20, 3);
