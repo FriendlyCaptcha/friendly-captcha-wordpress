@@ -373,10 +373,15 @@ class FriendlyCaptcha_Plugin
 
     /* Verification failure alert */
 
-    public function show_verification_failed_alert($response)
+    /**
+     * @param string $response
+     * @param string|null $blocked_host set when WordPress blocked the request to this host
+     */
+    public function show_verification_failed_alert($response, $blocked_host = null)
     {
         update_option(FriendlyCaptcha_Plugin::$option_verification_failed_alert_name, array(
             'response' => $response,
+            'blocked_host' => $blocked_host,
             'time' => time(),
         ));
     }
