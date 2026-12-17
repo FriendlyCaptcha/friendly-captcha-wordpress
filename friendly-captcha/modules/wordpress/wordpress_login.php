@@ -15,19 +15,26 @@ function frcaptcha_wp_login_show_widget()
     echo "<style>.frc-captcha {max-width:100%; margin-bottom: 1em}</style>";
 
     frcaptcha_enqueue_widget_scripts();
-
-    if (defined('WORDFENCE_LS_VERSION')) {
-        wp_enqueue_script(
-            'frcaptcha_wp-login-wordfence',
-            plugin_dir_url(__FILE__) . 'wordfence.js',
-            array('jquery', 'friendly-captcha-widget-module', 'friendly-captcha-widget-fallback'),
-            FriendlyCaptcha_Plugin::$version,
-            true
-        );
-    }
+    frcaptcha_enqueue_wordfence_login_script();
 }
 
-// How long a solution stays reusable for its user after they logged in with it, see frcaptcha_login_solution_passed.
+// Also used by the WooCommerce login form, which Wordfence checks over ajax the same way.
+function frcaptcha_enqueue_wordfence_login_script()
+{
+    if (!defined('WORDFENCE_LS_VERSION')) {
+        return;
+    }
+
+    wp_enqueue_script(
+        'frcaptcha_wp-login-wordfence',
+        plugin_dir_url(__FILE__) . 'wordfence.js',
+        array('jquery', 'friendly-captcha-widget-module', 'friendly-captcha-widget-fallback'),
+        FriendlyCaptcha_Plugin::$version,
+        true
+    );
+}
+
+// How long a solution from a login with the correct password can be reused by the next request, see frcaptcha_login_solution_passed.
 const FRCAPTCHA_LOGIN_REUSE_TTL = 300;
 
 add_filter('wp_authenticate_user', 'frcaptcha_wp_login_validate', 20, 2);
@@ -75,7 +82,7 @@ function frcaptcha_wp_login_validate($user, $password)
     }
 
     $passed = &frcaptcha_login_solutions_passed_in_request();
-    $passed[frcaptcha_login_solution_key($solution)] = (int) $user->ID;
+    $passed[frcaptcha_login_solution_key($solution)] = array('user_id' => (int) $user->ID, 'verified' => true);
 
     return $user;
 }
@@ -87,19 +94,29 @@ function frcaptcha_wp_login_validate($user, $password)
  * typed after the password, Wordfence also authenticates again within each request with the code
  * split off.
  *
- * A solution that passed in this request passes again for the same user in this request. Once
- * WordPress has also accepted the user's password, the solution passes for that user in later
- * requests for a few minutes. A solution used with a wrong password never becomes reusable, so it
- * can't be used to guess passwords. Only a hash of the solution is stored so that a SQL injection
+ * A solution that passed in this request passes again for the same user in this request. If it was
+ * verified in this request and WordPress also accepted the user's password, it passes for that user
+ * in one later request. A solution used with a wrong password never becomes reusable, and each
+ * verification carries over to one request only, so a single solution can't be used for repeated
+ * password or 2FA code guesses. Only a hash of the solution is stored so that a SQL injection
  * elsewhere on the site cannot yield a reusable solution.
  */
 function frcaptcha_login_solution_passed($solution, $user)
 {
     $key = frcaptcha_login_solution_key($solution);
-    $passed = frcaptcha_login_solutions_passed_in_request();
-    $userId = isset($passed[$key]) ? $passed[$key] : get_transient($key);
+    $passed = &frcaptcha_login_solutions_passed_in_request();
 
-    return $userId !== false && (int) $userId === (int) $user->ID;
+    if (!isset($passed[$key])) {
+        $userId = get_transient($key);
+        if ($userId === false || (int) $userId !== (int) $user->ID) {
+            return false;
+        }
+
+        delete_transient($key);
+        $passed[$key] = array('user_id' => (int) $user->ID, 'verified' => false);
+    }
+
+    return $passed[$key]['user_id'] === (int) $user->ID;
 }
 
 function frcaptcha_wp_login_remember_solution($user)
@@ -110,7 +127,7 @@ function frcaptcha_wp_login_remember_solution($user)
 
     $key = frcaptcha_login_solution_key(frcaptcha_get_sanitized_frcaptcha_solution_from_post());
     $passed = frcaptcha_login_solutions_passed_in_request();
-    if (isset($passed[$key]) && $passed[$key] === (int) $user->ID) {
+    if (isset($passed[$key]) && $passed[$key]['verified'] && $passed[$key]['user_id'] === (int) $user->ID) {
         set_transient($key, (int) $user->ID, FRCAPTCHA_LOGIN_REUSE_TTL);
     }
 
