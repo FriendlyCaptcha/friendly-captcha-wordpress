@@ -123,7 +123,7 @@ However, you may wish to email the authors of plugins you'd like to support Frie
 = 1.19.2 =
 
 * Verify v2 captcha responses through the proxy configured in WordPress
-* If your site sets WP_HTTP_BLOCK_EXTERNAL, add global.frcapi.com and eu.frcapi.com to WP_ACCESSIBLE_HOSTS so v2 captcha responses can be verified
+* If your site sets WP_HTTP_BLOCK_EXTERNAL, add global.frcapi.com, eu.frcapi.com and eu-api.friendlycaptcha.eu to WP_ACCESSIBLE_HOSTS. Without them, v2 captcha responses can't be verified and the settings page can't check your API key.
 * Update the Friendly Captcha PHP SDK to 0.3.0
 
 = 1.19.1 =
