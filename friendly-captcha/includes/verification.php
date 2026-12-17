@@ -130,10 +130,11 @@ function frcaptcha_v2_verify_captcha_solution($solution, $sitekey, $api_key, $fr
 
     if (!$result->wasAbleToVerify()) {
         if (WP_DEBUG) {
+            $responseError = $result->getResponseError();
             frcaptcha_v2_log_verify_response(
                 $config->apiEndpoint ?: "global",
                 $result->status,
-                $result->response->error->error_code
+                $responseError ? $responseError->error_code : $result->getErrorCode()
             );
         }
 
