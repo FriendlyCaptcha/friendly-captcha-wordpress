@@ -7,6 +7,23 @@ use FriendlyCaptcha\SDK\{Client, ClientConfig};
 // does the same for v2.
 const FRCAPTCHA_V1_MAX_SOLUTION_LENGTH = 2 * 1024 * 1024;
 
+// WordPress refuses external requests when WP_HTTP_BLOCK_EXTERNAL is set and the host isn't in WP_ACCESSIBLE_HOSTS.
+function frcaptcha_get_blocked_host($response, $url)
+{
+    if (is_wp_error($response) && $response->get_error_code() === 'http_request_not_executed') {
+        return wp_parse_url($url, PHP_URL_HOST);
+    }
+    return null;
+}
+
+function frcaptcha_alert_if_request_blocked($response, $url)
+{
+    $blocked_host = frcaptcha_get_blocked_host($response, $url);
+    if ($blocked_host) {
+        FriendlyCaptcha_Plugin::$instance->show_verification_failed_alert($response->get_error_message(), $blocked_host);
+    }
+}
+
 function frcaptcha_verify_captcha_solution($solution, $sitekey, $api_key, $integration = null)
 {
     if (FriendlyCaptcha_Plugin::$instance->get_enable_v2()) {
@@ -43,6 +60,7 @@ function frcaptcha_v1_verify_captcha_solution($solution, $sitekey, $api_key)
     );
 
     $response = wp_remote_post(esc_url_raw($endpoint), $request);
+    frcaptcha_alert_if_request_blocked($response, $endpoint);
     $status = wp_remote_retrieve_response_code($response);
 
     // Useful for debugging
@@ -105,6 +123,7 @@ function frcaptcha_v2_remote_post($url, $headers, $body, $connect_timeout, $time
     ));
 
     if (is_wp_error($response)) {
+        frcaptcha_alert_if_request_blocked($response, $url);
         return null;
     }
 
@@ -183,6 +202,15 @@ function frcaptcha_verify_auth_info($sitekey, $api_key)
     );
 
     $response = wp_remote_post(esc_url_raw($endpoint), $request);
+
+    $blocked_host = frcaptcha_get_blocked_host($response, $endpoint);
+    if ($blocked_host) {
+        return array(
+            'success' => false,
+            'message' => sprintf('WordPress blocked the request to %1$s, so your sitekey and API key couldn\'t be checked. Add %1$s to WP_ACCESSIBLE_HOSTS in wp-config.php.', $blocked_host)
+        );
+    }
+
     $status = wp_remote_retrieve_response_code($response);
     if ($status >= 500) {
         if (WP_DEBUG) {
