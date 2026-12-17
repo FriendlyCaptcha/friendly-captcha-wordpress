@@ -94,6 +94,26 @@ function frcaptcha_v1_verify_captcha_solution($solution, $sitekey, $api_key)
     );
 }
 
+function frcaptcha_v2_remote_post($url, $headers, $body, $connect_timeout, $timeout)
+{
+    $response = wp_remote_post($url, array(
+        'headers' => $headers,
+        'body' => $body,
+        'timeout' => $timeout,
+        // Following a redirect would resend the API key header to the redirect target.
+        'redirection' => 0,
+    ));
+
+    if (is_wp_error($response)) {
+        return null;
+    }
+
+    return array(
+        'status' => wp_remote_retrieve_response_code($response),
+        'body' => wp_remote_retrieve_body($response),
+    );
+}
+
 function frcaptcha_v2_verify_captcha_solution($solution, $sitekey, $api_key, $frcSdk)
 {
     $config = new ClientConfig();
@@ -101,6 +121,8 @@ function frcaptcha_v2_verify_captcha_solution($solution, $sitekey, $api_key, $fr
     if (FriendlyCaptcha_Plugin::$instance->get_eu_puzzle_endpoint_active()) {
         $config->setApiEndpoint("eu");
     }
+    // Send the request with the WordPress HTTP API so it uses the proxy configured in WordPress.
+    $config->setRequestFunction('frcaptcha_v2_remote_post');
 
     $captchaClient = new Client($config);
 
