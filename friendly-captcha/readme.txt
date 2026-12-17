@@ -60,6 +60,10 @@ To use Friendly Captcha, you can create an account at [www.friendlycaptcha.com](
 = You don't support a certain plugin. How can I get support for it added? =
 Open a PR on GitHub [here](https://github.com/FriendlyCaptcha/friendly-captcha-wordpress) or just email the authors of the plugin itself. Adding Friendly Captcha support is typically quite a quick task for most plugins.
 
+= How do I protect Ninja Forms? =
+
+Configure your Friendly Captcha Site Key and API Key, then enable **Ninja Forms** under **Settings > Friendly Captcha**. The widget appears after the fields on every Ninja Form. To skip specific forms, enter their IDs in **Excluded Ninja Forms** after enabling the integration. If the verification service is unavailable, submissions can still go through.
+
 = How do I add Friendly Captcha to a custom or unsupported form? =
 
 Enable the **Generic Integration (for custom and unsupported plugins)** option in the Friendly Captcha settings page. This exposes two WordPress filters that you can use from your own theme or plugin code to render the widget and verify the solution.
@@ -99,6 +103,7 @@ Please see our website at: [www.friendlycaptcha.com](https://friendlycaptcha.com
 * Elementor Pro Forms
 * FluentForm
 * Gravity Forms
+* Ninja Forms
 * Ultimate Member Login Form
 * Ultimate Member Register Form
 * Ultimate Member Reset Password Form
