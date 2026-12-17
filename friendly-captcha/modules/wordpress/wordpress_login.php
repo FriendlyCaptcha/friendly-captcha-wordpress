@@ -17,8 +17,8 @@ function frcaptcha_wp_login_show_widget()
     frcaptcha_enqueue_widget_scripts();
 }
 
-// How long a verified solution may be replayed by a second authentication request for the same user.
-const FRCAPTCHA_LOGIN_REPLAY_TTL = 60;
+// How long a verified solution may be replayed by later authentication requests for the same user.
+const FRCAPTCHA_LOGIN_REPLAY_TTL = 300;
 
 add_filter('wp_authenticate_user', 'frcaptcha_wp_login_validate', 20, 2);
 
@@ -29,7 +29,7 @@ function frcaptcha_wp_login_validate($user, $password)
     }
 
     // When 2FA is configured using Wordfence before 9.0.0, the filter is run twice. We want to skip the second run.
-    // Wordfence 9.0.0 dropped this constant without a replacement, see frcaptcha_claim_replayed_login_solution.
+    // Wordfence 9.0.0 dropped this constant without a replacement, see frcaptcha_check_replayed_login_solution.
     // See https://github.com/wordpress-premium/wordfence/blob/master/modules/login-security/classes/controller/wordfencels.php#L568
     $is2FA = (defined('WORDFENCE_LS_AUTHENTICATION_CHECK') && WORDFENCE_LS_AUTHENTICATION_CHECK);
     if ($is2FA) {
@@ -52,8 +52,13 @@ function frcaptcha_wp_login_validate($user, $password)
         return new WP_Error("frcaptcha-empty-error", $errorPrefix . FriendlyCaptcha_Plugin::default_error_user_message() . __(" (captcha missing)", "frcaptcha"));
     }
 
-    if (frcaptcha_claim_replayed_login_solution($solution, $user)) {
+    $replay = frcaptcha_check_replayed_login_solution($solution, $user, $password);
+    if ($replay === true) {
         return $user;
+    }
+    if ($replay === false) {
+        // Already verified, so siteverify would reject it as response_duplicate anyway.
+        return new WP_Error("frcaptcha-solution-error", $errorPrefix . FriendlyCaptcha_Plugin::default_error_user_message());
     }
 
     $verification = frcaptcha_verify_captcha_solution($solution, $plugin->get_sitekey(), $plugin->get_api_key());
@@ -68,13 +73,17 @@ function frcaptcha_wp_login_validate($user, $password)
 }
 
 /**
- * Wordfence 9.0.0 and later authenticate twice for a single login: an admin-ajax preflight
- * (action=wordfence_ls_authenticate) followed by the real wp-login.php POST. Both carry the same
- * solution, and the siteverify API rejects the second as response_duplicate.
+ * Wordfence 9.0.0 and later authenticate more than once for a single login. There is an admin-ajax
+ * preflight (action=wordfence_ls_authenticate) followed by the real wp-login.php POST. When the 2FA
+ * code is typed after the password in the password field, each of those also authenticates again
+ * with the code split off. A retry after a failed preflight reuses the solution too, because the
+ * page is not reloaded. All of these carry the same solution, and the siteverify API rejects every
+ * one after the first as response_duplicate.
  *
- * To stay compatible we allow a verified solution to be replayed once, by the same user, within a
- * short window. Only a hash of the solution is stored so that a SQL injection elsewhere on the site
- * cannot yield a replayable solution.
+ * To stay compatible we allow a verified solution to be replayed by the same user within a short
+ * window, but only together with the user's correct password. A bot therefore still needs a new
+ * solution for every password guess. Only a hash of the solution is stored so that a SQL injection
+ * elsewhere on the site cannot yield a replayable solution.
  */
 function frcaptcha_login_replay_key($solution)
 {
@@ -90,23 +99,22 @@ function frcaptcha_remember_login_solution($solution, $user)
     set_transient(frcaptcha_login_replay_key($solution), (int) $user->ID, FRCAPTCHA_LOGIN_REPLAY_TTL);
 }
 
-function frcaptcha_claim_replayed_login_solution($solution, $user)
+/**
+ * Returns null if the solution has not been verified before, true if this request may replay it,
+ * and false if it was verified before but may not be replayed by this request.
+ */
+function frcaptcha_check_replayed_login_solution($solution, $user, $password)
 {
-    if (!($user instanceof WP_User)) {
+    $rememberedUserId = get_transient(frcaptcha_login_replay_key($solution));
+    if ($rememberedUserId === false) {
+        return null;
+    }
+
+    if (!($user instanceof WP_User) || (int) $rememberedUserId !== (int) $user->ID) {
         return false;
     }
 
-    $key = frcaptcha_login_replay_key($solution);
-    $rememberedUserId = get_transient($key);
-
-    if ($rememberedUserId === false || (int) $rememberedUserId !== (int) $user->ID) {
-        return false;
-    }
-
-    // A solution is replayable exactly once.
-    delete_transient($key);
-
-    return true;
+    return is_string($password) && wp_check_password($password, $user->user_pass, $user->ID);
 }
 
 
