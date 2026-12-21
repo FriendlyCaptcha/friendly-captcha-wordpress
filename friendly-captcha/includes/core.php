@@ -67,7 +67,7 @@ class FriendlyCaptcha_Plugin
             "slug" => 'ninja_forms',
             "entry" => "ninja-forms/ninja-forms.php",
             "plugins" => array("ninja-forms/ninja-forms.php"),
-            "settings_description" => "Enable Friendly Captcha for <a href=\"https://wordpress.org/plugins/ninja-forms/\" target=\"_blank\">Ninja Forms</a>.",
+            "settings_description" => "Enable Friendly Captcha for <a href=\"https://wordpress.org/plugins/ninja-forms/\" target=\"_blank\">Ninja Forms</a>.<br> The widget is added to every form automatically. To skip specific forms, save this setting first, then enter their IDs under <i>Excluded Ninja Forms</i>.",
         ),
         array(
             "name" => "CoBlocks Forms",
