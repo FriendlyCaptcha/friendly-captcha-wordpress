@@ -15,11 +15,9 @@ function frcaptcha_ninja_forms_render($html, $form_id)
         return $html;
     }
 
-    // Ninja Forms inserts the widget through JavaScript and may render without a native form.
+    // Ninja Forms inserts the widget through JavaScript.
     frcaptcha_enqueue_widget_scripts(true);
-    $widget = $plugin->get_enable_v2()
-        ? frcaptcha_generate_widget_tag_from_plugin($plugin)
-        : frcaptcha_v1_generate_widget_tag_from_plugin($plugin, 'auto');
+    $widget = frcaptcha_generate_widget_tag_from_plugin($plugin);
 
     wp_enqueue_script(
         'frcaptcha-ninja-forms',

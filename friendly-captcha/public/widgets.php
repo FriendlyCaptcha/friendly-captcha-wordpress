@@ -143,7 +143,7 @@ function frcaptcha_generate_widget_tag_from_plugin($plugin)
     }
 }
 
-function frcaptcha_v1_generate_widget_tag_from_plugin($plugin, $start = '')
+function frcaptcha_v1_generate_widget_tag_from_plugin($plugin)
 {
     $sitekey = $plugin->get_sitekey();
     $lang = $plugin->get_widget_language();
@@ -156,9 +156,6 @@ function frcaptcha_v1_generate_widget_tag_from_plugin($plugin, $start = '')
         $extra_attributes = "data-puzzle-endpoint=\"https://eu-api.friendlycaptcha.eu/api/v1/puzzle,https://api.friendlycaptcha.com/api/v1/puzzle\"";
     } else if ($eu) {
         $extra_attributes = "data-puzzle-endpoint=\"https://eu-api.friendlycaptcha.eu/api/v1/puzzle\"";
-    }
-    if ($start !== '') {
-        $extra_attributes .= ' data-start="' . esc_attr($start) . '"';
     }
 
     $theme = $plugin->get_widget_dark_theme_active() ? "dark" : "";
