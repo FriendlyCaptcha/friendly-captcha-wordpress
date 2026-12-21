@@ -99,6 +99,7 @@ Please see our website at: [www.friendlycaptcha.com](https://friendlycaptcha.com
 * Elementor Pro Forms
 * FluentForm
 * Gravity Forms
+* Ninja Forms
 * Ultimate Member Login Form
 * Ultimate Member Register Form
 * Ultimate Member Reset Password Form

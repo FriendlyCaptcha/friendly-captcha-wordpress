@@ -63,6 +63,13 @@ class FriendlyCaptcha_Plugin
             "settings_description" => "Enable Friendly Captcha for <a href=\"https://gravityforms.com\" target=\"_blank\">Gravity Forms</a> forms.<br> The widget is available under <i>Advanced Fields</i> in the form builder. For the best protection add the widget to the last page in multi-page forms.",
         ),
         array(
+            "name" => "Ninja Forms",
+            "slug" => 'ninja_forms',
+            "entry" => "ninja-forms/ninja-forms.php",
+            "plugins" => array("ninja-forms/ninja-forms.php"),
+            "settings_description" => "Enable Friendly Captcha for <a href=\"https://wordpress.org/plugins/ninja-forms/\" target=\"_blank\">Ninja Forms</a>.<br> The widget is added to every form automatically. To skip specific forms, save this setting first, then enter their IDs under <i>Excluded Ninja Forms</i>.",
+        ),
+        array(
             "name" => "CoBlocks Forms",
             "slug" => 'coblocks',
             "entry" => "coblocks/coblocks.php",
