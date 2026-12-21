@@ -51,7 +51,11 @@ function frcaptcha_ninja_forms_validate($data)
 
     // Widget states such as ".ERROR" are verified too, so submissions still go through during an outage.
     if (!is_string($solution) || trim($solution) === '') {
-        frcaptcha_ninja_forms_reject($data['id']);
+        frcaptcha_ninja_forms_reject(
+            $data['id'],
+            FriendlyCaptcha_Plugin::default_error_user_message() . __(" (captcha missing)", "frcaptcha"),
+            'captcha missing'
+        );
     }
 
     $verification = frcaptcha_verify_captcha_solution(
@@ -61,18 +65,33 @@ function frcaptcha_ninja_forms_validate($data)
         'ninja-forms'
     );
     if (!$verification['success']) {
-        frcaptcha_ninja_forms_reject($data['id']);
+        frcaptcha_ninja_forms_reject(
+            $data['id'],
+            FriendlyCaptcha_Plugin::default_error_user_message(),
+            reset($verification['error_codes']) ?: 'verification failed'
+        );
     }
 
     return $data;
 }
 
-function frcaptcha_ninja_forms_reject($form_id)
+function frcaptcha_ninja_forms_reject($form_id, $message, $reason)
 {
+    if (WP_DEBUG) {
+        // Ninja Forms keeps its own log entries in the database without showing them, so use the PHP log
+        // like the rest of the plugin. The form ID comes from the request, so keep only its expected characters.
+        trigger_error(sprintf(
+            /* translators: 1: Ninja Forms form ID, 2: reason, such as an error code */
+            __('Friendly Captcha rejected a Ninja Forms submission to form %1$s: %2$s', 'frcaptcha'),
+            is_scalar($form_id) ? preg_replace('/[^0-9_]/', '', (string) $form_id) : '',
+            $reason
+        ));
+    }
+
     // Reply in Ninja Forms' AJAX format before any fields or actions are processed.
     wp_send_json(array(
         'data' => array('form_id' => $form_id),
-        'errors' => array('form' => array('frcaptcha_verification' => esc_html(FriendlyCaptcha_Plugin::default_error_user_message()))),
+        'errors' => array('form' => array('frcaptcha_verification' => esc_html($message))),
         'debug' => array(),
     ));
 }
