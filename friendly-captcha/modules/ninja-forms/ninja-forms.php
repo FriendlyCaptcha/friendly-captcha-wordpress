@@ -51,9 +51,8 @@ function frcaptcha_ninja_forms_validate($data)
         return $data;
     }
 
-    $max_length = $plugin->get_enable_v2() ? 16384 : FRCAPTCHA_V1_MAX_SOLUTION_LENGTH;
-    if (!is_string($solution) || $solution === '' || strlen($solution) > $max_length
-        || $solution[0] === '.' || preg_match('/\s/', $solution)) {
+    // Widget states such as ".ERROR" are verified too, so submissions still go through during an outage.
+    if (!is_string($solution) || trim($solution) === '') {
         frcaptcha_ninja_forms_reject($data['id']);
     }
 
